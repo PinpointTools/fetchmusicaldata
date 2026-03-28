@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fetch musical data</title>
+
+    <link rel="stylesheet" href={{ url_for('static', filename='styling.css') }}/>
+    
+    <style>
+        .scrollable {
+            max-height: 25rem;
+            overflow-y: scroll;
+            scrollbar-width: thin;
+        }
+    </style>
+</head>
+
+<body>
+    <main style="text-align: center;">
+        <section class="scrollable">
+            <p> python & long prompt llm & love. </p>
+            <p>
+                we get it, llm code slop is everywhere, but when it's detailed and heavily tested, it's generally okay. <br/>
+                we don't like llm code slop, and that's why we make everything detailed and test it and try to break it. <br/>
+                nothing is wrong with llm coding, as long as it's well-structured and tested. just like this project.
+            </p>
+            <p>
+                tools on the other hand, we use flask, requests and mutagen. <br/>
+                flask for the web server, requests for fetching things, and mutagen for embedding metadata & image. <br/>
+                we love these libraries, and they're reliable in daily use cases.
+            </p>
+            <p>
+                external fetching, we use itunes api to get metadata, such as title, artist, and album art. <br/>
+                for lyrics, we use lrclib to fetch lyrics. <br/>
+                these two are are seriously amazing, and we'd love to use them in the future again!
+            </p>
+            <p>
+                for deploying this website, we use vercel. we find it the most reliable when using flask. <br/>
+                though, the 100mb is a bit painful :/
+            </p>
+        </section>
+        <hr/>
+        <a href="/">go back?</a>
+    </main>
+</body>
+
+</html>

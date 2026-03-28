@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fetch musical data</title>
+
+    <link rel="stylesheet" href={{ url_for('static', filename='styling.css') }}/>
+</head>
+
+<body>
+    <main>
+        <section class="header">
+            <h1>fetch musical data</h1>
+            <p>fetch your music to return data! free, open source and privacy-focused. upload less than 100mb.</p>
+        </section>
+
+        <section class="buttons">
+            <input type="file" id="fileInput" name="fileInput"> <br/>
+            <input type="text" id="titleInput" name="titleInput" placeholder="Title...">
+            <input type="text" id="artistInput" name="artistInput" placeholder="Artist...">
+            <button id="fetchButton">fetch it!</button>
+        </section>
+
+        <section>
+            <pre id="logger">waiting for logs...</pre>
+        </section>
+    </main>
+
+    <section class="bottom">
+        <div class="item">
+            <a href="https://github.com/PinpointTools/fetchmusicaldata">github</a>
+            <a href="/simple">why so simple?</a>
+            <a href="/weuse">what we use</a>
+        </div>
+    </section>
+
+    <script src={{ url_for('static', filename='script.js') }}></script>
+</body>
+
+</html>
