@@ -12,6 +12,9 @@ what if you downloaded a music from, lets say, `yt-dlp`. you download what music
 > [!IMPORTANT]
 > i do not endorse piracy! please support the creators of the music you downloaded. they worked hard for making those music.
 
+> [!NOTE]
+> vercel was a pain to set up. and i heavily do not reccomend you just cloning this branch and trying to self host it yourself. i had to use a lot of llm thinking to get vercel to actually work. blob storage and such. but, it is working! so, no complains.
+
 ---
 
 licensed under MIT - (c) 2026 Pinpoint Tools

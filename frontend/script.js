@@ -8,26 +8,6 @@ function setLogs(lines) {
     logger.textContent = lines.join("\n");
 }
 
-function getDownloadName(response) {
-    const disposition = response.headers.get("Content-Disposition");
-
-    if (!disposition) {
-        return "embedded-file";
-    }
-
-    const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
-    if (utf8Match) {
-        return decodeURIComponent(utf8Match[1]);
-    }
-
-    const asciiMatch = disposition.match(/filename="?([^"]+)"?/i);
-    if (asciiMatch) {
-        return asciiMatch[1];
-    }
-
-    return "embedded-file";
-}
-
 async function handleFetch() {
     const logLines = ["preparing upload..."];
     setLogs(logLines);
@@ -49,18 +29,37 @@ async function handleFetch() {
     fetchButton.disabled = true;
 
     try {
-        const formData = new FormData();
-        formData.append("fileInput", file);
-        formData.append("titleInput", title);
-        formData.append("artistInput", artist);
+        logLines.push("loading vercel blob client...");
+        setLogs(logLines);
 
-        logLines.push("uploading file to server...");
+        const { upload } = await import("https://esm.sh/@vercel/blob/client?bundle");
+
+        logLines.push("uploading file to vercel blob...");
+        setLogs(logLines);
+
+        const uploadedBlob = await upload(file.name, file, {
+            access: "public",
+            handleUploadUrl: "/api/blob-upload",
+            multipart: true
+        });
+
+        logLines.push("upload complete.");
         logLines.push("fetching metadata and lyrics...");
+        logLines.push("embedding audio on the server...");
         setLogs(logLines);
 
         const response = await fetch("/api/embed", {
             method: "POST",
-            body: formData
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                inputBlobUrl: uploadedBlob.url,
+                filename: file.name,
+                contentType: file.type,
+                titleInput: title,
+                artistInput: artist
+            })
         });
 
         if (!response.ok) {
@@ -80,29 +79,69 @@ async function handleFetch() {
             return;
         }
 
-        const serverLog = response.headers.get("X-Embed-Log");
-        if (serverLog) {
-            logLines.push(serverLog);
+        const responseData = await response.json();
+
+        if (responseData.log) {
+            logLines.push(responseData.log);
         }
 
-        logLines.push("downloading embedded file...");
+        if (!responseData.downloadUrl) {
+            logLines.push("The server did not return a download URL.");
+            setLogs(logLines);
+            return;
+        }
+
+        logLines.push("opening embedded file download...");
         setLogs(logLines);
 
-        const responseBlob = await response.blob();
-        const downloadUrl = URL.createObjectURL(responseBlob);
         const downloadLink = document.createElement("a");
-        downloadLink.href = downloadUrl;
-        downloadLink.download = getDownloadName(response);
+        downloadLink.href = responseData.downloadUrl;
+        downloadLink.download = file.name;
         document.body.appendChild(downloadLink);
         downloadLink.click();
         downloadLink.remove();
-        URL.revokeObjectURL(downloadUrl);
+
+        if (responseData.blobUrl) {
+            window.setTimeout(async () => {
+                try {
+                    await fetch("/api/cleanup", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ blobUrl: responseData.blobUrl })
+                    });
+                } catch {
+                    // Ignore cleanup failures on the client.
+                }
+            }, 60000);
+        }
 
         logLines.push("finished!");
+        if (responseData.blobUrl) {
+            logLines.push("cleanup scheduled in 60 seconds.");
+        }
         setLogs(logLines);
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : "Unknown error.";
         logLines.push(`request failed: ${errorMessage}`);
+
+        try {
+            const debugResponse = await fetch("/api/blob-upload", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({})
+            });
+            const debugData = await debugResponse.json();
+            if (debugData.error) {
+                logLines.push(`blob-upload says: ${debugData.error}`);
+            }
+        } catch {
+            // Ignore follow-up debug failures.
+        }
+
         setLogs(logLines);
     } finally {
         fetchButton.disabled = false;
